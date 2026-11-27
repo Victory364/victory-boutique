@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#FAF8F5] text-stone-900;
+  }
+}
+
+/* Custom scrollbar for modern boutique feel */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1ede8;
+}
+::-webkit-scrollbar-thumb {
+  background: #c59b7e;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a36449;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(205, 162, 80, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(205, 162, 80, 0.6);
+  }
+}
+
+.glow-gold {
+  animation: pulseGlow 2.5s infinite;
+}

@@ -1,0 +1,71 @@
+// Prisma schema for Victory Boutique with PostgreSQL (Neon Serverless Driver Adapter)
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  phone     String
+  password  String
+  role      String   @default("customer") // "customer" | "admin"
+  address   String?
+  city      String?
+  state     String?
+  landmark  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders    Order[]
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  name          String
+  category      String   // "clothes" | "shoes" | "bags"
+  price         Float
+  originalPrice Float
+  rating        Float    @default(5.0)
+  reviewsCount  Int      @default(0)
+  image         String
+  description   String
+  sizes         String[]
+  colors        String[]
+  stock         Int      @default(10)
+  tag           String?
+  featured      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Order {
+  id                   String   @id // e.g. "VB-829104"
+  userId               String?
+  user                 User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  customerName         String
+  customerPhone        String
+  customerWhatsapp     String?
+  customerEmail        String?
+  streetAddress        String
+  state                String
+  city                 String
+  landmark             String
+  deliveryInstructions String?
+  items                Json
+  pricing              Json
+  paymentMethod        String
+  paymentStatus        String   @default("PAID & VERIFIED")
+  paymentRef           String?
+  paidAt               String?
+  deliveryStatus       String   @default("Processing & Packing")
+  riderNote            String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
