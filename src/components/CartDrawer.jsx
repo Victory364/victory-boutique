@@ -7,6 +7,7 @@ export default function CartDrawer({
   isOpen,
   onClose,
   items,
+  isLoggedIn = false,
   onUpdateQuantity,
   onRemoveItem,
   onProceedToCheckout
@@ -208,6 +209,12 @@ export default function CartDrawer({
                 </div>
               </div>
 
+              {!isLoggedIn && (
+                <p className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center font-medium">
+                  An account is required to place an order. You will be asked to Sign Up or Sign In.
+                </p>
+              )}
+
               {/* Checkout Trigger */}
               <button
                 onClick={() => {
@@ -222,7 +229,7 @@ export default function CartDrawer({
                 }}
                 className="w-full py-3.5 px-4 bg-stone-900 hover:bg-boutique-700 text-white rounded-2xl font-bold text-sm tracking-wide shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 group"
               >
-                <span>Proceed to Delivery & Payment</span>
+                <span>{isLoggedIn ? 'Proceed to Delivery & Payment' : 'Sign Up / Sign In to Buy'}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
             </div>

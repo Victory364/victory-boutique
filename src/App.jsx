@@ -132,6 +132,8 @@ function BoutiqueMain() {
   const [isTrackOrderOpen, setIsTrackOrderOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authInitialMode, setAuthInitialMode] = useState('login');
+  const [pendingCheckoutAfterAuth, setPendingCheckoutAfterAuth] = useState(false);
   const [isMyOrdersOpen, setIsMyOrdersOpen] = useState(false);
   const [completedOrder, setCompletedOrder] = useState(null);
   const [wishlist, setWishlist] = useState(() => {
@@ -271,6 +273,13 @@ function BoutiqueMain() {
   const handleProceedToCheckout = (pricing) => {
     setCheckoutPricing(pricing);
     setIsCartOpen(false);
+    if (!user) {
+      setPendingCheckoutAfterAuth(true);
+      setAuthInitialMode('register');
+      setIsAuthModalOpen(true);
+      showToast('Please create an account or sign in to buy items.');
+      return;
+    }
     setIsCheckoutOpen(true);
   };
 
@@ -439,7 +448,11 @@ function BoutiqueMain() {
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
         user={user}
-        onOpenAuth={() => setIsAuthModalOpen(true)}
+        onOpenAuth={() => {
+          setPendingCheckoutAfterAuth(false);
+          setAuthInitialMode('login');
+          setIsAuthModalOpen(true);
+        }}
         onOpenMyOrders={() => setIsMyOrdersOpen(true)}
         onLogout={() => {
           logout();
@@ -681,6 +694,7 @@ function BoutiqueMain() {
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         items={cartItems}
+        isLoggedIn={!!user}
         onUpdateQuantity={handleUpdateCartQuantity}
         onRemoveItem={handleRemoveCartItem}
         onProceedToCheckout={handleProceedToCheckout}
@@ -702,9 +716,20 @@ function BoutiqueMain() {
 
       {/* Auth Modal (Sign In & Sign Up) */}
       <AuthModal
+        key={authInitialMode + (isAuthModalOpen ? '-open' : '-closed')}
         isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        onSuccess={(u) => showToast(`Signed in as ${u.name}`)}
+        initialMode={authInitialMode}
+        onClose={() => {
+          setIsAuthModalOpen(false);
+          setPendingCheckoutAfterAuth(false);
+        }}
+        onSuccess={(u) => {
+          showToast(`Signed in as ${u.name}`);
+          if (pendingCheckoutAfterAuth) {
+            setPendingCheckoutAfterAuth(false);
+            setIsCheckoutOpen(true);
+          }
+        }}
       />
 
       {/* My Orders Modal */}
