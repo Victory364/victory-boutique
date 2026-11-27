@@ -563,8 +563,8 @@ export default function CheckoutModal({
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 text-xs pt-2.5 border-t border-stone-100">
                       <span className="text-stone-500 font-medium">Account Number:</span>
                       <div className="flex items-center justify-between sm:justify-end gap-2 bg-stone-50 sm:bg-transparent px-3 py-2 sm:p-0 rounded-xl border border-stone-200/80 sm:border-0">
-                        <span className="font-mono font-extrabold text-base sm:text-xl text-stone-950 tracking-[0.14em]">
-                          {String(storeAccount.accountNumber || '').replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3')}
+                        <span className="font-mono font-extrabold text-sm sm:text-xl text-stone-950 tracking-wider whitespace-nowrap">
+                          {storeAccount.accountNumber}
                         </span>
                         <button
                           type="button"
