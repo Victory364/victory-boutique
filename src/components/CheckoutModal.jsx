@@ -476,33 +476,33 @@ export default function CheckoutModal({
                 <label className="block text-xs font-extrabold text-stone-800 uppercase tracking-wider mb-2">
                   Select Pre-Payment Channel:
                 </label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('transfer')}
-                    className={`py-3 px-3 rounded-2xl border text-xs font-bold flex flex-col items-center gap-1.5 transition-all ${
+                    className={`py-3 px-2.5 sm:px-3 rounded-2xl border text-xs font-bold flex flex-col items-center justify-center text-center gap-1 transition-all ${
                       paymentMethod === 'transfer'
                         ? 'border-boutique-600 bg-boutique-50/80 text-boutique-900 ring-2 ring-boutique-500/20 shadow-sm'
                         : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'
                     }`}
                   >
-                    <Building2 className="w-6 h-6 text-boutique-600" />
-                    <span className="text-sm">Direct Bank Transfer</span>
-                    <span className="text-[10px] text-stone-400 font-normal">To Victory Boutique Account</span>
+                    <Building2 className="w-5 h-5 sm:w-6 sm:h-6 text-boutique-600 shrink-0" />
+                    <span className="text-xs sm:text-sm leading-tight">Direct Bank Transfer</span>
+                    <span className="text-[10px] text-stone-400 font-normal leading-tight">To store bank account</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('ussd')}
-                    className={`py-3 px-3 rounded-2xl border text-xs font-bold flex flex-col items-center gap-1.5 transition-all ${
+                    className={`py-3 px-2.5 sm:px-3 rounded-2xl border text-xs font-bold flex flex-col items-center justify-center text-center gap-1 transition-all ${
                       paymentMethod === 'ussd'
                         ? 'border-boutique-600 bg-boutique-50/80 text-boutique-900 ring-2 ring-boutique-500/20 shadow-sm'
                         : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'
                     }`}
                   >
-                    <Smartphone className="w-6 h-6 text-boutique-600" />
-                    <span className="text-sm">USSD Bank Code</span>
-                    <span className="text-[10px] text-stone-400 font-normal">Quick dial on your phone</span>
+                    <Smartphone className="w-5 h-5 sm:w-6 sm:h-6 text-boutique-600 shrink-0" />
+                    <span className="text-xs sm:text-sm leading-tight">USSD Bank Code</span>
+                    <span className="text-[10px] text-stone-400 font-normal leading-tight">Quick dial on phone</span>
                   </button>
                 </div>
               </div>
@@ -718,32 +718,54 @@ export default function CheckoutModal({
 
               {/* OPTION 2: USSD */}
               {paymentMethod === 'ussd' && (
-                <div className="bg-stone-50 p-5 rounded-2xl border border-stone-200 space-y-4 text-center">
-                  <div className="w-12 h-12 rounded-full bg-boutique-100 text-boutique-700 mx-auto flex items-center justify-center">
-                    <Smartphone className="w-6 h-6" />
+                <div className="bg-stone-50 p-4 sm:p-5 rounded-2xl border border-stone-200 space-y-4 text-center">
+                  <div className="w-11 h-11 rounded-full bg-boutique-100 text-boutique-700 mx-auto flex items-center justify-center">
+                    <Smartphone className="w-5 h-5" />
                   </div>
-                  <div>
+                  <div className="space-y-2">
                     <h4 className="font-bold text-stone-900 text-sm">Dial USSD Code on Your Phone</h4>
-                    <p className="text-xs text-stone-500 mt-1">Dial below string directly from your bank-registered SIM:</p>
-                    <div className="font-mono text-lg font-extrabold text-boutique-900 bg-white py-2 px-4 rounded-xl border border-boutique-200 mt-2 inline-block">
-                      *737*2*{pricing.grandTotal}*{storeAccount.accountNumber}#
+                    <p className="text-xs text-stone-500">Dial this code from your bank-registered SIM:</p>
+                    <div className="w-full font-mono text-sm sm:text-lg font-extrabold text-boutique-900 bg-white py-3 px-3 rounded-xl border border-boutique-200 break-all">
+                      *737*2*{dynamicGrandTotal}*{storeAccount.accountNumber}#
                     </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        copyToClipboard(
+                          `*737*2*${dynamicGrandTotal}*${storeAccount.accountNumber}#`,
+                          'account'
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-boutique-50 border border-stone-300 text-xs font-semibold text-stone-800"
+                    >
+                      {copiedAccount ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          USSD Code Copied!
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          Copy USSD Code
+                        </>
+                      )}
+                    </button>
                   </div>
 
                   <button
                     onClick={handleUssdPaid}
                     disabled={isProcessing}
-                    className="w-full py-3.5 bg-stone-900 hover:bg-boutique-700 text-white rounded-2xl font-bold text-sm tracking-wide shadow-lg transition-all flex items-center justify-center gap-2"
+                    className="w-full px-4 py-3.5 bg-stone-900 hover:bg-boutique-700 text-white rounded-xl font-bold text-xs sm:text-sm tracking-wide shadow-md transition-all flex items-center justify-center gap-2"
                   >
                     {isProcessing ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Confirming USSD Authorization...
+                        <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                        <span>Confirming USSD Payment...</span>
                       </>
                     ) : (
                       <>
-                        <CheckCircle2 className="w-4 h-4" />
-                        Confirm USSD Payment
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        <span>Confirm USSD Payment • {formatCurrency(dynamicGrandTotal)}</span>
                       </>
                     )}
                   </button>
