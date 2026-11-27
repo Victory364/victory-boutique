@@ -57,6 +57,7 @@ export default function CheckoutModal({
 
   // Payment Channel Selection (Bank Transfer or USSD)
   const [paymentMethod, setPaymentMethod] = useState('transfer'); // 'transfer' | 'ussd'
+  const [selectedUssdBank, setSelectedUssdBank] = useState('OPay');
   
   // Store Owner Official Bank Account Details (live from Admin Portal settings)
   const storeAccount = {
@@ -160,7 +161,7 @@ export default function CheckoutModal({
     setIsProcessing(true);
     setTimeout(() => {
       setIsProcessing(false);
-      completeOrder('USSD Mobile Transfer', 'Awaiting Store Credit Confirmation');
+      completeOrder(`USSD Transfer (${selectedUssdBank})`, 'Awaiting Store Credit Confirmation');
     }, 1400);
   };
 
@@ -716,61 +717,95 @@ export default function CheckoutModal({
                 </div>
               )}
 
-              {/* OPTION 2: USSD */}
-              {paymentMethod === 'ussd' && (
-                <div className="bg-stone-50 p-4 sm:p-5 rounded-2xl border border-stone-200 space-y-4 text-center">
-                  <div className="w-11 h-11 rounded-full bg-boutique-100 text-boutique-700 mx-auto flex items-center justify-center">
-                    <Smartphone className="w-5 h-5" />
-                  </div>
-                  <div className="space-y-2">
-                    <h4 className="font-bold text-stone-900 text-sm">Dial USSD Code on Your Phone</h4>
-                    <p className="text-xs text-stone-500">Dial this code from your bank-registered SIM:</p>
-                    <div className="w-full font-mono text-sm sm:text-lg font-extrabold text-boutique-900 bg-white py-3 px-3 rounded-xl border border-boutique-200 break-all">
-                      *737*2*{dynamicGrandTotal}*{storeAccount.accountNumber}#
+              {/* OPTION 2: USSD WITH BANK SELECTOR */}
+              {paymentMethod === 'ussd' && (() => {
+                const isStoreOpay = String(storeAccount.bankName || '').toLowerCase().includes('opay');
+                const amt = dynamicGrandTotal;
+                const acc = storeAccount.accountNumber;
+                const ussdMap = {
+                  OPay: isStoreOpay ? `*955*1*${amt}*${acc}#` : `*955*2*${amt}*${acc}#`,
+                  GTBank: `*737*2*${amt}*${acc}#`,
+                  'Access Bank': `*901*2*${amt}*${acc}#`,
+                  'Zenith Bank': `*966*${amt}*${acc}#`,
+                  UBA: `*919*4*${acc}*${amt}#`,
+                  'First Bank': `*894*${amt}*${acc}#`,
+                  'Fidelity Bank': `*770*${acc}*${amt}#`,
+                  'Union Bank': `*826*2*${amt}*${acc}#`,
+                  FCMB: `*329*${amt}*${acc}#`,
+                  'Wema / ALAT': `*945*${acc}*${amt}#`
+                };
+                const activeUssdCode = ussdMap[selectedUssdBank] || `*955*1*${amt}*${acc}#`;
+
+                return (
+                  <div className="bg-stone-50 p-4 sm:p-5 rounded-2xl border border-stone-200 space-y-4 text-center">
+                    <div className="w-11 h-11 rounded-full bg-boutique-100 text-boutique-700 mx-auto flex items-center justify-center">
+                      <Smartphone className="w-5 h-5" />
                     </div>
+
+                    {/* Bank Selector Dropdown */}
+                    <div className="text-left">
+                      <label className="block text-[11px] font-bold text-stone-700 mb-1.5">
+                        Select Your Bank (The Bank You Are Sending From):
+                      </label>
+                      <select
+                        value={selectedUssdBank}
+                        onChange={(e) => setSelectedUssdBank(e.target.value)}
+                        className="w-full text-xs sm:text-sm font-semibold px-3 py-2.5 rounded-xl border border-stone-300 bg-white text-stone-900 focus:outline-none focus:border-stone-900"
+                      >
+                        {Object.keys(ussdMap).map((bank) => (
+                          <option key={bank} value={bank}>
+                            {bank}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <p className="text-xs text-stone-500">
+                        Dial this <strong>{selectedUssdBank}</strong> code from your bank-registered SIM (select <strong>{storeAccount.bankName}</strong> as destination bank):
+                      </p>
+                      <div className="w-full font-mono text-sm sm:text-lg font-extrabold text-boutique-900 bg-white py-3 px-3 rounded-xl border border-boutique-200 break-all">
+                        {activeUssdCode}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(activeUssdCode, 'account')}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-boutique-50 border border-stone-300 text-xs font-semibold text-stone-800"
+                      >
+                        {copiedAccount ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            USSD Code Copied!
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            Copy USSD Code
+                          </>
+                        )}
+                      </button>
+                    </div>
+
                     <button
-                      type="button"
-                      onClick={() =>
-                        copyToClipboard(
-                          `*737*2*${dynamicGrandTotal}*${storeAccount.accountNumber}#`,
-                          'account'
-                        )
-                      }
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-boutique-50 border border-stone-300 text-xs font-semibold text-stone-800"
+                      onClick={handleUssdPaid}
+                      disabled={isProcessing}
+                      className="w-full px-4 py-3.5 bg-stone-900 hover:bg-boutique-700 text-white rounded-xl font-bold text-xs sm:text-sm tracking-wide shadow-md transition-all flex items-center justify-center gap-2"
                     >
-                      {copiedAccount ? (
+                      {isProcessing ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
-                          USSD Code Copied!
+                          <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                          <span>Confirming USSD Payment...</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3.5 h-3.5" />
-                          Copy USSD Code
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                          <span>Confirm USSD Payment • {formatCurrency(dynamicGrandTotal)}</span>
                         </>
                       )}
                     </button>
                   </div>
-
-                  <button
-                    onClick={handleUssdPaid}
-                    disabled={isProcessing}
-                    className="w-full px-4 py-3.5 bg-stone-900 hover:bg-boutique-700 text-white rounded-xl font-bold text-xs sm:text-sm tracking-wide shadow-md transition-all flex items-center justify-center gap-2"
-                  >
-                    {isProcessing ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                        <span>Confirming USSD Payment...</span>
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 className="w-4 h-4 shrink-0" />
-                        <span>Confirm USSD Payment • {formatCurrency(dynamicGrandTotal)}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
+                );
+              })()}
 
               {/* Trust Badges */}
               <div className="pt-2 flex items-center justify-center gap-6 text-[11px] text-stone-500 font-medium">
