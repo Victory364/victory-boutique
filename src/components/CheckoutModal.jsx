@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   X, MapPin, Phone, User, Home, ShieldCheck, 
   Building2, Smartphone, CheckCircle2, 
-  AlertCircle, Lock, ArrowLeft, ArrowRight, Loader2, Navigation, Check, Copy, Upload, AlertTriangle, FileText
+  AlertCircle, Lock, ArrowLeft, ArrowRight, Loader2, Navigation, Check, Copy, Upload, AlertTriangle, FileText, Search
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency, formatPhone, getDeliveryFeeByState, isInterstateDelivery } from '../utils/formatters';
@@ -58,6 +58,7 @@ export default function CheckoutModal({
   // Payment Channel Selection (Bank Transfer or USSD)
   const [paymentMethod, setPaymentMethod] = useState('transfer'); // 'transfer' | 'ussd'
   const [selectedUssdBank, setSelectedUssdBank] = useState('OPay');
+  const [ussdBankSearch, setUssdBankSearch] = useState('');
   
   // Store Owner Official Bank Account Details (live from Admin Portal settings)
   const storeAccount = {
@@ -717,24 +718,46 @@ export default function CheckoutModal({
                 </div>
               )}
 
-              {/* OPTION 2: USSD WITH BANK SELECTOR */}
+              {/* OPTION 2: USSD WITH SEARCHABLE NIGERIAN BANKS */}
               {paymentMethod === 'ussd' && (() => {
                 const isStoreOpay = String(storeAccount.bankName || '').toLowerCase().includes('opay');
                 const amt = dynamicGrandTotal;
                 const acc = storeAccount.accountNumber;
-                const ussdMap = {
-                  OPay: isStoreOpay ? `*955*1*${amt}*${acc}#` : `*955*2*${amt}*${acc}#`,
-                  GTBank: `*737*2*${amt}*${acc}#`,
-                  'Access Bank': `*901*2*${amt}*${acc}#`,
-                  'Zenith Bank': `*966*${amt}*${acc}#`,
-                  UBA: `*919*4*${acc}*${amt}#`,
-                  'First Bank': `*894*${amt}*${acc}#`,
-                  'Fidelity Bank': `*770*${acc}*${amt}#`,
-                  'Union Bank': `*826*2*${amt}*${acc}#`,
-                  FCMB: `*329*${amt}*${acc}#`,
-                  'Wema / ALAT': `*945*${acc}*${amt}#`
-                };
-                const activeUssdCode = ussdMap[selectedUssdBank] || `*955*1*${amt}*${acc}#`;
+                const ussdBanks = [
+                  { name: 'OPay', code: isStoreOpay ? `*955*1*${amt}*${acc}#` : `*955*2*${amt}*${acc}#` },
+                  { name: 'PalmPay', code: `*861#` },
+                  { name: 'Moniepoint MFB', code: `*5573#` },
+                  { name: 'GTBank (Guaranty Trust)', code: `*737*2*${amt}*${acc}#` },
+                  { name: 'Access Bank', code: `*901*2*${amt}*${acc}#` },
+                  { name: 'Zenith Bank', code: `*966*${amt}*${acc}#` },
+                  { name: 'UBA (United Bank for Africa)', code: `*919*4*${acc}*${amt}#` },
+                  { name: 'First Bank of Nigeria', code: `*894*${amt}*${acc}#` },
+                  { name: 'Fidelity Bank', code: `*770*${acc}*${amt}#` },
+                  { name: 'Union Bank', code: `*826*2*${amt}*${acc}#` },
+                  { name: 'FCMB (First City Monument Bank)', code: `*329*${amt}*${acc}#` },
+                  { name: 'Wema Bank / ALAT', code: `*945*${acc}*${amt}#` },
+                  { name: 'Sterling Bank', code: `*822*5*${amt}*${acc}#` },
+                  { name: 'Polaris Bank', code: `*833*${amt}*${acc}#` },
+                  { name: 'Stanbic IBTC Bank', code: `*909*22*${amt}*${acc}#` },
+                  { name: 'Ecobank Nigeria', code: `*326#` },
+                  { name: 'Keystone Bank', code: `*7111*${amt}*${acc}#` },
+                  { name: 'Unity Bank', code: `*7799*2*${acc}*${amt}#` },
+                  { name: 'Jaiz Bank', code: `*773*${amt}*${acc}#` },
+                  { name: 'Heritage Bank', code: `*745*2*${amt}*${acc}#` },
+                  { name: 'Globus Bank', code: `*989*1*${amt}*${acc}#` },
+                  { name: 'TAJBank', code: `*898#` },
+                  { name: 'Lotus Bank', code: `*5045#` },
+                  { name: 'Parallex Bank', code: `*1242#` },
+                  { name: 'Kuda Microfinance Bank', code: `*5573#` },
+                  { name: 'Standard Chartered Bank', code: `*977#` }
+                ];
+
+                const filteredBanks = ussdBanks.filter((b) =>
+                  b.name.toLowerCase().includes(ussdBankSearch.trim().toLowerCase())
+                );
+                const activeBankObj =
+                  ussdBanks.find((b) => b.name === selectedUssdBank) || ussdBanks[0];
+                const activeUssdCode = activeBankObj.code;
 
                 return (
                   <div className="bg-stone-50 p-4 sm:p-5 rounded-2xl border border-stone-200 space-y-4 text-center">
@@ -742,27 +765,53 @@ export default function CheckoutModal({
                       <Smartphone className="w-5 h-5" />
                     </div>
 
-                    {/* Bank Selector Dropdown */}
-                    <div className="text-left">
-                      <label className="block text-[11px] font-bold text-stone-700 mb-1.5">
-                        Select Your Bank (The Bank You Are Sending From):
+                    {/* Searchable Bank Selector */}
+                    <div className="text-left space-y-2">
+                      <label className="block text-[11px] font-bold text-stone-700">
+                        Search & Select Your Bank:
                       </label>
-                      <select
-                        value={selectedUssdBank}
-                        onChange={(e) => setSelectedUssdBank(e.target.value)}
-                        className="w-full text-xs sm:text-sm font-semibold px-3 py-2.5 rounded-xl border border-stone-300 bg-white text-stone-900 focus:outline-none focus:border-stone-900"
-                      >
-                        {Object.keys(ussdMap).map((bank) => (
-                          <option key={bank} value={bank}>
-                            {bank}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="relative">
+                        <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          placeholder="Search bank (e.g. OPay, PalmPay, Zenith, UBA...)"
+                          value={ussdBankSearch}
+                          onChange={(e) => setUssdBankSearch(e.target.value)}
+                          className="w-full text-xs pl-8 pr-3 py-2 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-stone-900"
+                        />
+                      </div>
+
+                      <div className="max-h-36 overflow-y-auto rounded-xl border border-stone-200 bg-white divide-y divide-stone-100">
+                        {filteredBanks.length === 0 ? (
+                          <p className="text-xs text-stone-400 p-3 text-center">
+                            No bank found matching "{ussdBankSearch}"
+                          </p>
+                        ) : (
+                          filteredBanks.map((bank) => {
+                            const isSelected = bank.name === activeBankObj.name;
+                            return (
+                              <button
+                                key={bank.name}
+                                type="button"
+                                onClick={() => setSelectedUssdBank(bank.name)}
+                                className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between transition-colors ${
+                                  isSelected
+                                    ? 'bg-stone-900 text-white font-bold'
+                                    : 'text-stone-700 hover:bg-stone-50 font-medium'
+                                }`}
+                              >
+                                <span>{bank.name}</span>
+                                {isSelected && <Check className="w-3.5 h-3.5 text-amber-300 shrink-0" />}
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
                     </div>
 
                     <div className="space-y-2">
                       <p className="text-xs text-stone-500">
-                        Dial this <strong>{selectedUssdBank}</strong> code from your bank-registered SIM (select <strong>{storeAccount.bankName}</strong> as destination bank):
+                        Dial this <strong>{activeBankObj.name}</strong> code from your bank-registered SIM (select <strong>{storeAccount.bankName}</strong> as destination bank):
                       </p>
                       <div className="w-full font-mono text-sm sm:text-lg font-extrabold text-boutique-900 bg-white py-3 px-3 rounded-xl border border-boutique-200 break-all">
                         {activeUssdCode}
