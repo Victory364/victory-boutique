@@ -42,19 +42,20 @@ export default function Navbar({
         </span>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20 gap-3 sm:gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
           {/* Brand Logo */}
           <div 
             onClick={() => onSelectCategory('all')} 
-            className="cursor-pointer flex items-center gap-2.5 sm:gap-3.5 group"
+            className="cursor-pointer flex items-center gap-2 sm:gap-3.5 group shrink-0"
           >
-            <VictoryLogo size="md" className="group-hover:scale-105 transition-transform" />
-            <div>
-              <span className="font-serif text-xl sm:text-3xl font-extrabold tracking-tight text-stone-900 group-hover:text-boutique-700 transition-colors">
+            <VictoryLogo size="sm" className="sm:hidden group-hover:scale-105 transition-transform" />
+            <VictoryLogo size="md" className="hidden sm:block group-hover:scale-105 transition-transform" />
+            <div className="whitespace-nowrap">
+              <span className="font-serif text-lg sm:text-3xl font-extrabold tracking-tight text-stone-900 group-hover:text-boutique-700 transition-colors block leading-none">
                 VICTORY
               </span>
-              <span className="block text-[9px] sm:text-[10px] uppercase tracking-[0.25em] text-boutique-600 font-bold -mt-1">
+              <span className="block text-[8px] sm:text-[10px] uppercase tracking-[0.18em] sm:tracking-[0.25em] text-boutique-600 font-bold mt-0.5">
                 Luxury Boutique
               </span>
             </div>
@@ -75,7 +76,7 @@ export default function Navbar({
           </div>
 
           {/* Right Action Icons */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {/* User Account / Auth Dropdown */}
             {user ? (
               <div className="relative">
@@ -127,10 +128,11 @@ export default function Navbar({
             ) : (
               <button
                 onClick={onOpenAuth}
-                className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold text-stone-800 bg-stone-100 hover:bg-boutique-100 hover:text-boutique-900 border border-stone-200 transition-all shadow-sm active:scale-95"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full text-xs font-bold text-stone-800 bg-stone-100 hover:bg-boutique-100 hover:text-boutique-900 border border-stone-200 transition-all shadow-sm active:scale-95 whitespace-nowrap shrink-0"
               >
-                <User className="w-4 h-4 text-boutique-600" />
-                <span>Sign In / Up</span>
+                <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-boutique-600 shrink-0" />
+                <span className="sm:hidden">Sign In</span>
+                <span className="hidden sm:inline">Sign In / Register</span>
               </button>
             )}
 
