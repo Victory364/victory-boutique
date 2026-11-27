@@ -554,22 +554,22 @@ export default function CheckoutModal({
                   </div>
 
                   {/* Bank Account Details Card */}
-                  <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 space-y-3.5 shadow-sm">
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="text-stone-500 font-medium">Bank Name:</span>
-                      <span className="font-extrabold text-stone-900 text-sm">{storeAccount.bankName}</span>
+                  <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 space-y-3.5 shadow-sm overflow-hidden">
+                    <div className="flex justify-between items-center gap-3 text-xs">
+                      <span className="text-stone-500 font-medium shrink-0">Bank Name:</span>
+                      <span className="font-extrabold text-stone-900 text-sm text-right">{storeAccount.bankName}</span>
                     </div>
 
-                    <div className="flex justify-between items-center text-xs pt-2 border-t border-stone-100">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 text-xs pt-2.5 border-t border-stone-100">
                       <span className="text-stone-500 font-medium">Account Number:</span>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-extrabold text-lg sm:text-xl text-stone-950 tracking-wider">
-                          {storeAccount.accountNumber}
+                      <div className="flex items-center justify-between sm:justify-end gap-2 bg-stone-50 sm:bg-transparent px-3 py-2 sm:p-0 rounded-xl border border-stone-200/80 sm:border-0">
+                        <span className="font-mono font-extrabold text-base sm:text-xl text-stone-950 tracking-[0.14em]">
+                          {String(storeAccount.accountNumber || '').replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3')}
                         </span>
                         <button
                           type="button"
                           onClick={() => copyToClipboard(storeAccount.accountNumber, 'account')}
-                          className="px-2.5 py-1 bg-boutique-50 hover:bg-boutique-100 text-boutique-800 font-bold text-xs rounded-lg transition-colors border border-boutique-200 flex items-center gap-1 shadow-xs"
+                          className="px-2.5 py-1.5 bg-white sm:bg-boutique-50 hover:bg-boutique-100 text-boutique-800 font-bold text-xs rounded-lg transition-colors border border-boutique-200 flex items-center gap-1 shadow-xs shrink-0 whitespace-nowrap"
                         >
                           {copiedAccount ? (
                             <>
@@ -586,9 +586,9 @@ export default function CheckoutModal({
                       </div>
                     </div>
 
-                    <div className="flex justify-between items-center text-xs pt-2 border-t border-stone-100">
-                      <span className="text-stone-500 font-medium">Account Name:</span>
-                      <span className="font-bold text-stone-800">{storeAccount.accountName}</span>
+                    <div className="flex justify-between items-start gap-3 text-xs pt-2.5 border-t border-stone-100">
+                      <span className="text-stone-500 font-medium shrink-0">Account Name:</span>
+                      <span className="font-bold text-stone-800 text-right">{storeAccount.accountName}</span>
                     </div>
                   </div>
 
@@ -699,17 +699,17 @@ export default function CheckoutModal({
                   <button
                     onClick={handleBankTransferPaid}
                     disabled={isProcessing}
-                    className="w-full py-4 bg-emerald-700 hover:bg-emerald-800 text-white rounded-2xl font-bold text-sm tracking-wide shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2"
+                    className="w-full px-4 py-3.5 bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white rounded-xl font-bold text-xs sm:text-sm tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-center"
                   >
                     {isProcessing ? (
                       <>
-                        <Loader2 className="w-5 h-5 animate-spin text-white" />
-                        Submitting Transfer for Bank Reconciliation...
+                        <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin text-white shrink-0" />
+                        <span>Submitting Transfer...</span>
                       </>
                     ) : (
                       <>
-                        <CheckCircle2 className="w-5 h-5" />
-                        I Have Sent The Transfer ({formatCurrency(dynamicGrandTotal)})
+                        <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                        <span>I Have Sent The Transfer • {formatCurrency(dynamicGrandTotal)}</span>
                       </>
                     )}
                   </button>
