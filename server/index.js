@@ -461,6 +461,7 @@ app.get('/api/orders', async (req, res) => {
     if (rows !== undefined) {
       const formatted = rows.map((o) => ({
         ...o,
+        date: o.createdAt || new Date().toISOString(),
         customer: {
           fullName: o.customerName,
           primaryPhone: o.customerPhone,

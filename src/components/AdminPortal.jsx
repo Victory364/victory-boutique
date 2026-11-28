@@ -85,6 +85,11 @@ export default function AdminPortal({
   useEffect(() => {
     if (isAdmin) {
       fetchCoupons();
+      onRefreshOrders && onRefreshOrders(true);
+      const interval = setInterval(() => {
+        onRefreshOrders && onRefreshOrders(true);
+      }, 15000);
+      return () => clearInterval(interval);
     }
   }, [isAdmin]);
 

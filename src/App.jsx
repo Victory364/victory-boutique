@@ -108,17 +108,17 @@ function BoutiqueMain() {
     };
   }, []);
 
-  const refreshOrdersFromServer = async () => {
+  const refreshOrdersFromServer = async (silent = false) => {
     try {
       const res = await fetch(`${API_BASE}/orders`);
       const data = await res.json();
       if (Array.isArray(data)) {
         setOrders(data);
         localStorage.setItem('vb_orders', JSON.stringify(data));
-        showToast('Orders synced from Neon PostgreSQL');
+        if (!silent) showToast('Orders synced from Neon PostgreSQL');
       }
     } catch (err) {
-      showToast('Could not refresh orders right now');
+      if (!silent) showToast('Could not refresh orders right now');
     }
   };
 
