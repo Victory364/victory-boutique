@@ -880,6 +880,11 @@ app.post('/api/reviews', async (req, res) => {
   res.status(201).json(review);
 });
 
+// Ultra-fast keep-alive ping (responds instantly with no DB wait)
+app.get('/api/ping', (req, res) => {
+  res.status(200).send('OK');
+});
+
 // Health check with Neon PostgreSQL
 app.get('/api/health', async (req, res) => {
   const dbStatus = await checkDatabaseConnection();
